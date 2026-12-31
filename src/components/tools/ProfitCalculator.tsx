@@ -10,6 +10,7 @@ import {
   TrendingDown,
   Percent,
   RotateCcw,
+  FileText,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { Card } from '@/components/Card';
@@ -23,6 +24,9 @@ import { PLATFORM_ROUTES } from '@/lib/seoRoutes';
 import { formatMoney } from '@/lib/format';
 import { generateProfitPdf } from '@/lib/pdfProfit';
 import { downloadPdf, sharePdfFile, type PdfDownloadResult } from '@/lib/pdfShare';
+import { brandFileName } from '@/lib/pdfBrand';
+import { BrandBar, useBrandProfile } from './BrandBar';
+import { PdfPreviewModal } from './PdfPreviewModal';
 import { useToast } from '@/components/Toast';
 import { PdfDeliveryNotice } from './PdfDeliveryNotice';
 import { jsPDF } from 'jspdf';
@@ -134,17 +138,22 @@ export function ProfitCalculator({
 
   const handlePdf = () => {
     const doc = buildDoc();
-    const result = downloadPdf(doc, 'iLoveMyProfit-Report.pdf');
+    setPreviewDoc(doc);
+  };
+
+  const handleDownloadFromPreview = () => {
+    const doc = buildDoc();
+    const result = downloadPdf(doc, brandFileName('Report'));
     setDownload(result);
     setNotice('PDF download started. If it did not appear, use the link below.');
-    showToast('Your PDF report is downloading now.', 'success');
+    setPreviewDoc(null);
   };
 
   const handleWhatsApp = async () => {
     const doc = buildDoc();
     const result = await sharePdfFile(
       doc,
-      'iLoveMyProfit-Report.pdf',
+      brandFileName('Report'),
       whatsappMessage
     );
     if (result.status === 'downloaded') {
@@ -154,6 +163,9 @@ export function ProfitCalculator({
       setTimeout(() => setNotice(null), 6000);
     }
   };
+
+  const { brand, updateBrand } = useBrandProfile();
+  const [previewDoc, setPreviewDoc] = useState<jsPDF | null>(null);
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -179,6 +191,10 @@ export function ProfitCalculator({
               <span className="whitespace-nowrap">Clear</span>
             </button>
           </div>
+        </div>
+
+        <div className="mb-4">
+          <BrandBar brand={brand} updateBrand={updateBrand} />
         </div>
 
         <div className="flex flex-col gap-4">
@@ -318,6 +334,15 @@ export function ProfitCalculator({
             whileTap={{ scale: 0.97 }}
             type="button"
             onClick={handlePdf}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-app px-4 py-3 text-sm font-semibold text-ink transition-all duration-200 hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <FileText size={16} aria-hidden="true" />
+            Preview / Download PDF
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            type="button"
+            onClick={handleDownloadFromPreview}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Download size={16} aria-hidden="true" />
@@ -338,10 +363,18 @@ export function ProfitCalculator({
           <PdfDeliveryNotice
             message={notice}
             downloadUrl={download?.url ?? null}
-            filename={download?.filename ?? 'iLoveMyProfit-Report.pdf'}
+            filename={download?.filename ?? brandFileName('Report')}
           />
         )}
       </Card>
+
+      {previewDoc && (
+        <PdfPreviewModal
+          doc={previewDoc}
+          filename={brandFileName('Report')}
+          onClose={() => setPreviewDoc(null)}
+        />
+      )}
     </div>
   );
 }

@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Download, Copy, Sparkles, Eraser, ArrowLeftRight } from 'lucide-react';
+import { Download, Copy, Sparkles, Eraser, ArrowLeftRight, FileText } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { NumField, num, fmt } from './NumField';
 import { AdvisoryNote } from './AdvisoryNote';
 import { useApp } from '@/context/AppContext';
 import { useToast } from '@/components/Toast';
-import { buildPdf, summaryTable, sectionHeading } from '@/lib/pdfBrand';
+import { buildPdf, summaryTable, sectionHeading, brandFileName } from '@/lib/pdfBrand';
+import { BrandBar, useBrandProfile } from './BrandBar';
+import { PdfPreviewModal } from './PdfPreviewModal';
 import { downloadPdf } from '@/lib/pdfShare';
 import { jsPDF } from 'jspdf';
 
@@ -94,9 +96,35 @@ export function UpworkHourlyCalculator() {
       ]);
       return { y };
     });
-    downloadPdf(doc, 'iLoveMyProfit-Report.pdf');
+    setPreviewDoc(doc);
+  };
+
+  const handleDownloadFromPreview = () => {
+    const doc = new jsPDF();
+    buildPdf(doc, currency, 'Upwork Hourly Rate Report', (ctx) => {
+      let y = ctx.headerH + 14;
+      y = sectionHeading(ctx.doc, ctx.margin, y, mode === 'net' ? 'Net Take-Home Breakdown' : 'Reverse Quote Breakdown');
+      y = summaryTable(ctx.doc, ctx.margin, y + 2, ctx.pageW - ctx.margin * 2, [
+        { label: mode === 'net' ? 'Hourly Rate Quoted' : 'Desired Net Hourly Rate', value: `${fmt(r, ctx.currency.symbol)}/hr` },
+        { label: 'Billable Hours per Week', value: `${h}` },
+        { label: 'Upwork Service Fee', value: `${feePct}%` },
+        { label: 'Monthly Business Overhead', value: fmt(oh, ctx.currency.symbol) },
+        { label: 'Net Take-Home Hourly Rate', value: `${fmt(netHourly, ctx.currency.symbol)}/hr`, tone: 'green' },
+        { label: 'Weekly Net Take-Home', value: fmt(weeklyNet, ctx.currency.symbol) },
+        { label: 'Estimated Monthly Net Income', value: fmt(monthlyNet, ctx.currency.symbol), tone: 'bold' },
+        ...(mode === 'reverse'
+          ? [{ label: 'Hourly Rate to Quote Client', value: `${fmt(quoteRate, ctx.currency.symbol)}/hr`, tone: 'green' as const }]
+          : []),
+      ]);
+      return { y };
+    });
+    downloadPdf(doc, brandFileName('Report'));
+    setPreviewDoc(null);
     showToast('Your PDF report is downloading now.', 'success');
   };
+
+  const { brand, updateBrand } = useBrandProfile();
+  const [previewDoc, setPreviewDoc] = useState<jsPDF | null>(null);
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -122,6 +150,8 @@ export function UpworkHourlyCalculator() {
             </button>
           </div>
         </div>
+
+        <BrandBar brand={brand} updateBrand={updateBrand} />
 
         <div className="mb-4 grid grid-cols-1 gap-1 rounded-xl bg-app p-1 sm:grid-cols-2" role="group" aria-label="Calculation mode">
           {(['net', 'reverse'] as const).map((m) => (
@@ -189,6 +219,15 @@ export function UpworkHourlyCalculator() {
             whileTap={{ scale: 0.97 }}
             type="button"
             onClick={handlePdf}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-app px-4 py-3 text-sm font-semibold text-ink transition-all duration-200 hover:border-accent hover:text-accent"
+          >
+            <FileText size={16} aria-hidden="true" />
+            Preview / Download PDF
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            type="button"
+            onClick={handleDownloadFromPreview}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:brightness-110"
           >
             <Download size={16} aria-hidden="true" />
@@ -205,6 +244,14 @@ export function UpworkHourlyCalculator() {
           </motion.button>
         </div>
       </Card>
+
+      {previewDoc && (
+        <PdfPreviewModal
+          doc={previewDoc}
+          filename={brandFileName('Report')}
+          onClose={() => setPreviewDoc(null)}
+        />
+      )}
     </div>
   );
 }

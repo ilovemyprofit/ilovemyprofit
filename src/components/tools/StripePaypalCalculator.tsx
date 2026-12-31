@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Download, Copy, ArrowLeftRight, RotateCcw } from 'lucide-react';
+import { Download, Copy, ArrowLeftRight, RotateCcw, FileText } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { NumField, num, fmt } from './NumField';
 import { AdvisoryNote } from './AdvisoryNote';
 import { formatMoney } from '@/lib/format';
 import { useApp } from '@/context/AppContext';
 import { useToast } from '@/components/Toast';
-import { buildPdf, summaryTable, sectionHeading } from '@/lib/pdfBrand';
+import { buildPdf, summaryTable, sectionHeading, brandFileName } from '@/lib/pdfBrand';
+import { BrandBar, useBrandProfile } from './BrandBar';
+import { PdfPreviewModal } from './PdfPreviewModal';
 import { downloadPdf } from '@/lib/pdfShare';
 import { jsPDF } from 'jspdf';
 
@@ -105,14 +107,41 @@ export function StripePaypalCalculator() {
       ]);
       return { y };
     });
-    downloadPdf(doc, 'iLoveMyProfit-Report.pdf');
+    setPreviewDoc(doc);
+  };
+
+  const handleDownloadFromPreview = () => {
+    const doc = new jsPDF();
+    buildPdf(doc, currency, 'Stripe & PayPal Fee Report', (ctx) => {
+      let y = ctx.headerH + 14;
+      y = sectionHeading(ctx.doc, ctx.margin, y, mode === 'forward' ? 'Forward Fee Breakdown' : 'Reverse Fee Breakdown');
+      y = summaryTable(ctx.doc, ctx.margin, y + 2, ctx.pageW - ctx.margin * 2, [
+        { label: mode === 'forward' ? 'Amount Charged' : 'Target Net Received', value: fmt(mode === 'forward' ? amt : net, ctx.currency.symbol) },
+        { label: 'Percentage Fee', value: `${feePct}%` },
+        { label: 'Fixed Fee', value: formatMoney(fixed, ctx.currency.symbol) },
+        { label: 'Amount to Charge Client', value: fmt(charge, ctx.currency.symbol) },
+        { label: 'Total Platform Fee', value: `-${formatMoney(totalFee, ctx.currency.symbol)}`, tone: 'red' },
+        { label: 'Effective Fee Rate', value: `${effectiveRate.toFixed(2)}%` },
+        { label: 'Net Amount Received', value: fmt(net, ctx.currency.symbol), tone: 'green' },
+      ]);
+      return { y };
+    });
+    downloadPdf(doc, brandFileName('Report'));
+    setPreviewDoc(null);
     showToast('Your PDF report is downloading now.', 'success');
   };
+
+  const { brand, updateBrand } = useBrandProfile();
+  const [previewDoc, setPreviewDoc] = useState<jsPDF | null>(null);
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Card as="section" ariaLabel="Stripe and PayPal fee calculator inputs" className="flex flex-col p-5 sm:p-6">
         <h2 className="mb-4 text-base font-bold text-ink">Your Numbers</h2>
+
+        <div className="mb-4">
+          <BrandBar brand={brand} updateBrand={updateBrand} />
+        </div>
 
         <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-app p-1" role="group" aria-label="Calculation mode">
           {(['forward', 'reverse'] as const).map((m) => (
@@ -234,6 +263,15 @@ export function StripePaypalCalculator() {
             whileTap={{ scale: 0.97 }}
             type="button"
             onClick={handlePdf}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-app px-4 py-3 text-sm font-semibold text-ink transition-all duration-200 hover:border-accent hover:text-accent"
+          >
+            <FileText size={16} aria-hidden="true" />
+            Preview / Download PDF
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            type="button"
+            onClick={handleDownloadFromPreview}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:brightness-110"
           >
             <Download size={16} aria-hidden="true" />
@@ -250,6 +288,14 @@ export function StripePaypalCalculator() {
           </motion.button>
         </div>
       </Card>
+
+      {previewDoc && (
+        <PdfPreviewModal
+          doc={previewDoc}
+          filename={brandFileName('Report')}
+          onClose={() => setPreviewDoc(null)}
+        />
+      )}
     </div>
   );
 }
