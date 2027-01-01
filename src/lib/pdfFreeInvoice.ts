@@ -55,16 +55,17 @@ export function generateFreeInvoicePdf(doc: jsPDF, data: FreeInvoiceData, symbol
   });
 
   // --- SINGLE header: sender identity left, invoice wordmark + meta right ---
-  const nameY = 15;
+  const topY = 7;
   let textX = MARGIN;
+  let logoH = 0;
   if (logo) {
     try {
       const props = doc.getImageProperties(logo);
       const maxLogoH = 9;
       const ratio = Math.min(maxLogoH / props.height, 1);
-      const logoH = props.height * ratio;
+      logoH = props.height * ratio;
       const logoW = props.width * ratio;
-      doc.addImage(logo, 'PNG', MARGIN, 7, logoW, logoH, undefined, 'FAST');
+      doc.addImage(logo, 'PNG', MARGIN, topY, logoW, logoH, undefined, 'FAST');
       textX = MARGIN + logoW + 3;
     } catch {
       // Undecodable logo data — fall back to a text-only header.
@@ -80,6 +81,8 @@ export function generateFreeInvoicePdf(doc: jsPDF, data: FreeInvoiceData, symbol
     while (name.length > 1 && doc.getTextWidth(`${name}\u2026`) > maxNameW) name = name.slice(0, -1);
     name = `${name.trimEnd()}\u2026`;
   }
+  // Vertically centered beside the logo; text baseline alone when no logo.
+  const nameY = logoH > 0 ? topY + logoH / 2 + 1.5 : topY + 5;
   doc.text(name, textX, nameY);
 
   doc.setFont('helvetica', 'normal');
@@ -91,19 +94,19 @@ export function generateFreeInvoicePdf(doc: jsPDF, data: FreeInvoiceData, symbol
     doc.text(line, textX, contactY);
     contactY += 5;
   });
-  const leftBottom = Math.max(contactY - 5, 16); // sender text or 9mm logo bottom
+  const leftBottom = Math.max(contactY - 5, topY + Math.max(logoH, 9)); // sender text or logo bottom
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
   doc.setTextColor(INK[0], INK[1], INK[2]);
-  doc.text('INVOICE', pageW - MARGIN, 12, { align: 'right' });
+  doc.text('INVOICE', pageW - MARGIN, topY + 5, { align: 'right' });
 
   const metaRows: Array<[string, string]> = [
     ['Invoice No:', data.invoiceNumber || '-'],
     ['Issue Date:', data.issueDate ? formatDate(data.issueDate) : '-'],
     ['Due Date:', data.dueDate ? formatDate(data.dueDate) : '-'],
   ];
-  const labelX = pageW - MARGIN - 34;
+  const labelX = pageW - MARGIN - 36;
   let metaY = 18.5;
   metaRows.forEach(([label, value]) => {
     doc.setFont('helvetica', 'normal');
