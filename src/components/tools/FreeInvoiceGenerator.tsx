@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Eraser, FileText, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import { Card } from '@/components/Card';
@@ -8,6 +8,7 @@ import { BrandBar, useBrandProfile } from './BrandBar';
 import { PdfPreviewModal } from './PdfPreviewModal';
 import { useToast } from '@/components/Toast';
 import { formatMoney, todayISO } from '@/lib/format';
+import { CURRENCIES, useApp } from '@/context/AppContext';
 import { generateFreeInvoicePdf } from '@/lib/pdfFreeInvoice';
 import { brandFileName } from '@/lib/pdfBrand';
 
@@ -83,7 +84,6 @@ export function FreeInvoiceGenerator() {
   const [issueDate, setIssueDate] = useState(() => todayISO());
   const [dueDate, setDueDate] = useState('');
   const [paymentTerms, setPaymentTerms] = useState<(typeof PAYMENT_TERMS)[number]>('Net 15');
-  const [currencyCode, setCurrencyCode] = useState('USD');
   const [items, setItems] = useState<LineItem[]>([{ description: '', qty: '1', rate: '' }]);
   const [discountPct, setDiscountPct] = useState('');
   const [taxPct, setTaxPct] = useState('');
@@ -92,7 +92,27 @@ export function FreeInvoiceGenerator() {
   const [notes, setNotes] = useState('');
   const [previewDoc, setPreviewDoc] = useState<jsPDF | null>(null);
 
-  const symbol = INVOICE_CURRENCIES.find((c) => c.code === currencyCode)?.symbol ?? '$';
+  const { currency: globalCurrency, setCurrency } = useApp();
+
+  // The invoice selector and the top-navbar currency stay in sync: either one
+  // updates the same global currency. Show the global currency in the list if
+  // the user picked something outside the 8 invoice presets.
+  const currencyCode = globalCurrency.code;
+  const currencyOptions = INVOICE_CURRENCIES.some((c) => c.code === currencyCode)
+    ? INVOICE_CURRENCIES
+    : [...INVOICE_CURRENCIES, { code: currencyCode, symbol: globalCurrency.symbol }];
+  const symbol = INVOICE_CURRENCIES.find((c) => c.code === currencyCode)?.symbol ?? globalCurrency.symbol;
+
+  // Due date auto-follows issue date + payment terms (Due on Receipt = same
+  // day, Net 7/15/30 = +N days). Picking a custom date still works — it just
+  // gets recomputed the next time issue date or terms change.
+  useEffect(() => {
+    const days = paymentTerms === 'Net 7' ? 7 : paymentTerms === 'Net 15' ? 15 : paymentTerms === 'Net 30' ? 30 : 0;
+    const d = new Date(`${issueDate || todayISO()}T00:00:00`);
+    d.setDate(d.getDate() + days);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    setDueDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+  }, [issueDate, paymentTerms]);
 
   const computed = useMemo(() => {
     const lineRows = items.map((item) => {
@@ -128,7 +148,7 @@ export function FreeInvoiceGenerator() {
     invoiceNumber,
     issueDate,
     dueDate,
-    currencyCode,
+    currencyCode: currencyCode,
     items: computed.lineRows,
     subtotal: computed.subtotal,
     discountPct: num(discountPct) || 0,
@@ -153,13 +173,8 @@ export function FreeInvoiceGenerator() {
     setClientAddress('88 High Street\nManchester M1 2AB, United Kingdom');
     setInvoiceNumber('INV-1001');
     setIssueDate(todayISO());
-    setDueDate(() => {
-      const d = new Date();
-      d.setDate(d.getDate() + 15);
-      return d.toISOString().split('T')[0];
-    });
     setPaymentTerms('Net 15');
-    setCurrencyCode('USD');
+    setCurrency(CURRENCIES.find((c) => c.code === 'USD')!);
     setItems(SAMPLE_ITEMS.map((i) => ({ ...i })));
     setDiscountPct('');
     setTaxPct('10');
@@ -176,9 +191,8 @@ export function FreeInvoiceGenerator() {
     setClientAddress('');
     setInvoiceNumber('INV-1001');
     setIssueDate(todayISO());
-    setDueDate('');
     setPaymentTerms('Net 15');
-    setCurrencyCode('USD');
+    setCurrency(CURRENCIES.find((c) => c.code === 'USD')!);
     setItems([{ description: '', qty: '1', rate: '' }]);
     setDiscountPct('');
     setTaxPct('');
@@ -216,12 +230,12 @@ export function FreeInvoiceGenerator() {
   const summaryRows: Array<{ label: string; value: string; accent?: boolean }> = [
     { label: 'Subtotal', value: formatMoney(computed.subtotal, symbol) },
     ...(computed.discountAmount > 0
-      ? [{ label: `Discount (${num(discountPct) || 0}%)`, value: `− ${formatMoney(computed.discountAmount, symbol)}` }]
+      ? [{ label: `Discount (${num(discountPct) || 0}%)`, value: `- ${formatMoney(computed.discountAmount, symbol)}` }]
       : []),
     ...(computed.taxAmount > 0
       ? [{ label: `Tax / VAT / GST (${num(taxPct) || 0}%)`, value: `+ ${formatMoney(computed.taxAmount, symbol)}` }]
       : []),
-    ...(num(amountPaid) > 0 ? [{ label: 'Amount Paid', value: `− ${formatMoney(num(amountPaid) || 0, symbol)}` }] : []),
+    ...(num(amountPaid) > 0 ? [{ label: 'Amount Paid', value: `- ${formatMoney(num(amountPaid) || 0, symbol)}` }] : []),
     { label: 'Balance Due', value: formatMoney(computed.balanceDue, symbol), accent: true },
   ];
 
@@ -360,14 +374,7 @@ export function FreeInvoiceGenerator() {
               <select
                 id="fi-terms"
                 value={paymentTerms}
-                onChange={(e) => {
-                  const v = e.target.value as (typeof PAYMENT_TERMS)[number];
-                  setPaymentTerms(v);
-                  const days = v === 'Net 7' ? 7 : v === 'Net 15' ? 15 : v === 'Net 30' ? 30 : 0;
-                  const d = new Date(issueDate ? `${issueDate}T00:00:00` : todayISO() + 'T00:00:00');
-                  d.setDate(d.getDate() + days);
-                  setDueDate(d.toISOString().split('T')[0]);
-                }}
+                onChange={(e) => setPaymentTerms(e.target.value as (typeof PAYMENT_TERMS)[number])}
                 className={inputCls}
               >
                 {PAYMENT_TERMS.map((t) => (
@@ -380,10 +387,13 @@ export function FreeInvoiceGenerator() {
               <select
                 id="fi-currency"
                 value={currencyCode}
-                onChange={(e) => setCurrencyCode(e.target.value)}
+                onChange={(e) => {
+                  const c = CURRENCIES.find((x) => x.code === e.target.value);
+                  if (c) setCurrency(c);
+                }}
                 className={inputCls}
               >
-                {INVOICE_CURRENCIES.map((c) => (
+                {currencyOptions.map((c) => (
                   <option key={c.code} value={c.code}>{c.code} {c.symbol.trim()}</option>
                 ))}
               </select>
