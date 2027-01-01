@@ -18,7 +18,7 @@ export default function TermsPage() {
               <h2 className="text-xl font-bold text-ink">1. Acceptance of Terms</h2>
               <p className="mt-2">
                 By accessing iLoveMyProfit.com ("the Site"), you agree to these Terms of Service. If you do not agree,
-                please do not use the Site. Questions? Contact ilovemyprofit.official@gmail.com.
+                please do not use the Site. Questions? Contact contact@ilovemyprofit.com.
               </p>
             </section>
 
@@ -103,8 +103,8 @@ export default function TermsPage() {
               <h2 className="text-xl font-bold text-ink">10. Contact</h2>
               <p className="mt-2">
                 For any questions about these terms, write to{' '}
-                <a href="mailto:ilovemyprofit.official@gmail.com" className="font-semibold text-accent hover:underline">
-                  ilovemyprofit.official@gmail.com
+                <a href="mailto:contact@ilovemyprofit.com" className="font-semibold text-accent hover:underline">
+                  contact@ilovemyprofit.com
                 </a>
                 .
               </p>

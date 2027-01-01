@@ -25,7 +25,7 @@ const META: Record<string, { title: string; description: string }> = {
   '/contact': {
     title: 'Contact Us — Get in Touch | iLoveMyProfit',
     description:
-      'Questions, feedback or partnership inquiries? Contact the iLoveMyProfit team at ilovemyprofit.official@gmail.com or use our quick contact form.',
+      'Questions, feedback or partnership inquiries? Contact the iLoveMyProfit team at contact@ilovemyprofit.com or use our quick contact form.',
   },
   '/privacy-policy': {
     title: 'Privacy Policy — Data, Cookies & Local Storage | iLoveMyProfit',

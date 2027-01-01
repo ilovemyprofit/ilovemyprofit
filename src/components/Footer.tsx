@@ -33,6 +33,7 @@ const freelanceLinks = [
   { to: '/fiverr-fee-calculator', label: 'Fiverr Fee' },
   { to: '/upwork-hourly-rate-calculator', label: 'Upwork Hourly Rate' },
   { to: '/late-fee-calculator-invoices', label: 'Invoice Late Fee' },
+  { to: '/free-invoice-generator', label: 'Free PDF Invoice Generator' },
   { to: '/stripe-paypal-fee-calculator', label: 'Stripe & PayPal Fee' },
   { to: '/payoneer-wise-fee-calculator', label: 'Payoneer & Wise Fee' },
 ];
@@ -116,11 +117,11 @@ export function Footer() {
             <span>for sellers and freelancers worldwide</span>
           </p>
           <a
-            href="mailto:ilovemyprofit.official@gmail.com"
+            href="mailto:contact@ilovemyprofit.com"
             className="flex items-center gap-1.5 transition-colors hover:text-accent"
           >
             <Mail size={13} aria-hidden="true" />
-            ilovemyprofit.official@gmail.com
+            contact@ilovemyprofit.com
           </a>
         </div>
       </div>

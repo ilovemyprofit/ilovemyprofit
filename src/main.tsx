@@ -16,6 +16,7 @@ import ContactPage from '@/pages/ContactPage';
 import PrivacyPage from '@/pages/PrivacyPage';
 import TermsPage from '@/pages/TermsPage';
 import DisclosurePage from '@/pages/DisclosurePage';
+import FreeInvoiceGeneratorPage from '@/pages/FreeInvoiceGeneratorPage';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(
@@ -50,6 +51,7 @@ createRoot(document.getElementById('root')!).render(
               />
             ))}
             <Route path="/guides" element={<GuidesPage />} />
+            <Route path="/free-invoice-generator" element={<FreeInvoiceGeneratorPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/privacy-policy" element={<PrivacyPage />} />

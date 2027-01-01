@@ -19,8 +19,8 @@ export default function PrivacyPage() {
               <p className="mt-2">
                 iLoveMyProfit ("we", "us") operates the website ilovemyprofit.com, a free suite of business calculators.
                 For any privacy questions, contact us at{' '}
-                <a href="mailto:ilovemyprofit.official@gmail.com" className="font-semibold text-accent hover:underline">
-                  ilovemyprofit.official@gmail.com
+                <a href="mailto:contact@ilovemyprofit.com" className="font-semibold text-accent hover:underline">
+                  contact@ilovemyprofit.com
                 </a>
                 .
               </p>
@@ -95,7 +95,7 @@ export default function PrivacyPage() {
               <p className="mt-2">
                 Under regulations such as the GDPR, you have rights to access, correct or delete personal data. Since we
                 hold almost none, most rights are exercised by simply clearing your browser storage. For anything else,
-                email us at ilovemyprofit.official@gmail.com.
+                email us at contact@ilovemyprofit.com.
               </p>
             </section>
 

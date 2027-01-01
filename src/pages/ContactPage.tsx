@@ -37,10 +37,10 @@ export default function ContactPage() {
                   Email Us Directly
                 </h2>
                 <a
-                  href="mailto:ilovemyprofit.official@gmail.com"
+                  href="mailto:contact@ilovemyprofit.com"
                   className="mt-2 block break-all text-sm font-semibold text-accent hover:underline"
                 >
-                  ilovemyprofit.official@gmail.com
+                  contact@ilovemyprofit.com
                 </a>
                 <p className="mt-2 text-xs leading-relaxed text-muted">
                   Best for support questions, billing issues with partners, and legal or privacy requests.
@@ -74,7 +74,7 @@ export default function ContactPage() {
                   <h2 className="text-xl font-bold text-ink">Message Ready to Send</h2>
                   <p className="max-w-sm text-sm text-muted">
                     Thanks, {form.name || 'friend'}! Your mail client should have opened with your message. If not,
-                    email us directly at ilovemyprofit.official@gmail.com.
+                    email us directly at contact@ilovemyprofit.com.
                   </p>
                   <button
                     type="button"

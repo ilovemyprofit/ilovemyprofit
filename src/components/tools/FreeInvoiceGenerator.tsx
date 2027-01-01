@@ -17,6 +17,36 @@ interface LineItem {
   rate: string;
 }
 
+export interface FreeInvoiceLineRow {
+  description: string;
+  qty: number;
+  rate: number;
+  lineTotal: number;
+}
+
+export interface FreeInvoiceData {
+  businessName: string;
+  fromEmail: string;
+  fromAddress: string;
+  clientName: string;
+  clientEmail: string;
+  clientAddress: string;
+  invoiceNumber: string;
+  issueDate: string;
+  dueDate: string;
+  currencyCode: string;
+  items: FreeInvoiceLineRow[];
+  subtotal: number;
+  discountPct: number;
+  discountAmount: number;
+  taxPct: number;
+  taxAmount: number;
+  amountPaid: number;
+  balanceDue: number;
+  paymentDetails: string;
+  notes: string;
+}
+
 interface CurrencyOption {
   code: string;
   symbol: string;
@@ -88,7 +118,7 @@ export function FreeInvoiceGenerator() {
     setItems((prev) => (prev.length === 1 ? [{ description: '', qty: '1', rate: '' }] : prev.filter((_, i) => i !== idx)));
   };
 
-  const buildData = () => ({
+  const buildData = (): FreeInvoiceData => ({
     businessName: brand.businessName,
     fromEmail,
     fromAddress,

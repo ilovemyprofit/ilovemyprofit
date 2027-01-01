@@ -73,8 +73,8 @@ export default function AboutPage() {
             <h2 className="text-xl font-bold text-ink">Get in touch</h2>
             <p>
               Questions, ideas, or a fee you think we should highlight? We read everything. Reach us at{' '}
-              <a href="mailto:ilovemyprofit.official@gmail.com" className="font-semibold text-accent hover:underline">
-                ilovemyprofit.official@gmail.com
+              <a href="mailto:contact@ilovemyprofit.com" className="font-semibold text-accent hover:underline">
+                contact@ilovemyprofit.com
               </a>{' '}
               or through the <Link to="/contact" className="font-semibold text-accent hover:underline">contact page</Link>.
             </p>

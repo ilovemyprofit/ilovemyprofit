@@ -75,8 +75,8 @@ export default function DisclosurePage() {
               <h2 className="text-xl font-bold text-ink">Questions?</h2>
               <p className="mt-2">
                 Want to know more about our partnerships, or propose one? Contact us at{' '}
-                <a href="mailto:ilovemyprofit.official@gmail.com" className="font-semibold text-accent hover:underline">
-                  ilovemyprofit.official@gmail.com
+                <a href="mailto:contact@ilovemyprofit.com" className="font-semibold text-accent hover:underline">
+                  contact@ilovemyprofit.com
                 </a>
                 . See also our <Link to="/privacy-policy" className="font-semibold text-accent hover:underline">Privacy Policy</Link> and{' '}
                 <Link to="/terms" className="font-semibold text-accent hover:underline">Terms of Service</Link>.
